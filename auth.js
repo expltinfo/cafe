@@ -1,6 +1,6 @@
 // ── Brew & Co Auth ──────────────────────────────────────────────
 // Replace with your Render backend URL after deploying
-const API_URL = 'https://your-backend.onrender.com';
+const API_URL = 'https://https://cafe-backend-crjq.onrender.com';
 
 const ADMIN_CONTACTS = ['admin@brewandco.com', '0000000000'];
 
