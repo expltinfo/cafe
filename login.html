@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Brew & Co — Login</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body { display:flex; flex-direction:column; min-height:100vh; background: linear-gradient(135deg,#3b1a08 0%,#7b3f00 60%,#a0714f 100%); }
+    .login-wrap { flex:1; display:flex; align-items:center; justify-content:center; padding:40px 20px; }
+    .login-card { background:#fdf6ee; border-radius:18px; padding:48px 40px; width:100%; max-width:420px; box-shadow:0 24px 64px rgba(0,0,0,0.4); }
+    .login-logo { text-align:center; margin-bottom:6px; font-size:52px; }
+    .login-title { text-align:center; font-size:26px; color:#3b1a08; margin-bottom:4px; }
+    .login-sub { text-align:center; color:#a0714f; font-size:13px; font-style:italic; margin-bottom:28px; }
+    .role-tabs { display:flex; border:2px solid #d4a97a; border-radius:10px; overflow:hidden; margin-bottom:24px; }
+    .role-tab { flex:1; padding:10px; text-align:center; cursor:pointer; font-size:14px; color:#a0714f; background:#fff9f3; transition:all 0.2s; border:none; font-family:'Georgia',serif; }
+    .role-tab.active { background:#7b3f00; color:#fdf6ee; }
+    .method-tabs { display:flex; gap:10px; margin-bottom:20px; }
+    .method-tab { flex:1; padding:9px; border:1.5px solid #d4a97a; border-radius:8px; background:#fff9f3; color:#a0714f; cursor:pointer; font-size:13px; text-align:center; font-family:'Georgia',serif; transition:all 0.2s; }
+    .method-tab.active { border-color:#7b3f00; background:#7b3f00; color:#fdf6ee; }
+    label { display:block; font-size:13px; color:#6b3f1f; font-weight:bold; margin-bottom:6px; }
+    input { width:100%; padding:12px 14px; border:1.5px solid #d4a97a; border-radius:8px; font-size:14px; background:#fff; color:#3b1a08; margin-bottom:16px; outline:none; font-family:'Georgia',serif; transition:border-color 0.2s; }
+    input:focus { border-color:#7b3f00; }
+    .otp-row { display:flex; gap:10px; }
+    .otp-row input { flex:1; letter-spacing:6px; font-size:18px; text-align:center; }
+    .otp-row button { padding:12px 16px; background:#f5e6d3; border:1.5px solid #d4a97a; border-radius:8px; cursor:pointer; font-size:13px; color:#7b3f00; font-family:'Georgia',serif; white-space:nowrap; }
+    .otp-row button:hover { background:#d4a97a; color:#fff; }
+    #otpSection { display:none; }
+    .divider { border:none; border-top:1px solid #e8d5c0; margin:20px 0; }
+    .back-link { text-align:center; font-size:13px; color:#a0714f; margin-top:16px; }
+    .back-link a { color:#7b3f00; text-decoration:none; font-weight:bold; }
+    .admin-hint { background:#fff3e6; border:1px solid #d4a97a; border-radius:8px; padding:10px 14px; font-size:12px; color:#7b3f00; margin-bottom:16px; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">☕ Brew &amp; Co</div>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html">Order</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">☕</div>
+      <h1 class="login-title">Brew &amp; Co</h1>
+      <p class="login-sub">Sign in to your account</p>
+
+      <!-- Role Tabs -->
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setRole('user', this)">👤 User</button>
+        <button class="role-tab" onclick="setRole('admin', this)">🛠️ Admin</button>
+      </div>
+
+      <!-- Admin hint -->
+      <div class="admin-hint" id="adminHint" style="display:none">
+        Admin email: <b>admin@brewandco.com</b><br/>Admin phone: <b>0000000000</b>
+      </div>
+
+      <!-- Method Tabs -->
+      <div class="method-tabs">
+        <button class="method-tab active" onclick="setMethod('email', this)">✉️ Gmail</button>
+        <button class="method-tab" onclick="setMethod('phone', this)">📱 Phone</button>
+      </div>
+
+      <!-- Contact Input -->
+      <div id="contactSection">
+        <label id="contactLabel">Email Address</label>
+        <input type="email" id="contactInput" placeholder="you@gmail.com"/>
+        <button class="btn" style="width:100%;padding:13px" onclick="requestOTP()">Send OTP</button>
+      </div>
+
+      <!-- OTP Section -->
+      <div id="otpSection">
+        <hr class="divider"/>
+        <label>Enter OTP</label>
+        <div class="otp-row">
+          <input type="text" id="otpInput" maxlength="6" placeholder="••••••"/>
+          <button onclick="requestOTP()">Resend</button>
+        </div>
+        <button class="btn" style="width:100%;padding:13px" onclick="verifyAndLogin()">Verify &amp; Login</button>
+        <div class="back-link"><a href="#" onclick="resetForm()">← Change contact</a></div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 Brew &amp; Co · Made with ☕ and love</p>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    let currentRole = 'user';
+    let currentMethod = 'email';
+    let otpContact = '';
+
+    const existing = getSession();
+    if (existing && existing.loggedIn) {
+      window.location.href = existing.role === 'admin' ? 'admin.html' : 'user-dashboard.html';
+    }
+
+    function setRole(role, el) {
+      currentRole = role;
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('adminHint').style.display = role === 'admin' ? 'block' : 'none';
+    }
+
+    function setMethod(method, el) {
+      currentMethod = method;
+      document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      const label = document.getElementById('contactLabel');
+      const input = document.getElementById('contactInput');
+      if (method === 'email') {
+        label.textContent = 'Email Address';
+        input.type = 'email';
+        input.placeholder = 'you@gmail.com';
+      } else {
+        label.textContent = 'Phone Number';
+        input.type = 'tel';
+        input.placeholder = '+1 234 567 8900';
+      }
+      resetForm();
+    }
+
+    function setLoading(btn, loading) {
+      btn.disabled = loading;
+      btn.textContent = loading ? 'Please wait...' : btn.dataset.label;
+    }
+
+    async function requestOTP() {
+      const contact = document.getElementById('contactInput').value.trim();
+      if (!contact) { alert('Please enter your ' + (currentMethod === 'email' ? 'email' : 'phone number')); return; }
+      if (currentRole === 'admin' && !isAdmin(contact)) { alert('❌ This contact is not registered as an admin.'); return; }
+
+      const btn = document.querySelector('#contactSection .btn');
+      btn.dataset.label = btn.textContent;
+      setLoading(btn, true);
+
+      try {
+        await sendOTP(contact);
+        otpContact = contact;
+        document.getElementById('contactSection').style.display = 'none';
+        document.getElementById('otpSection').style.display = 'block';
+        alert(`✅ OTP sent to ${contact}`);
+      } catch (err) {
+        alert('❌ ' + err.message);
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    async function verifyAndLogin() {
+      const otp = document.getElementById('otpInput').value.trim();
+      if (!otp) { alert('Please enter the OTP'); return; }
+
+      const btn = document.querySelector('#otpSection .btn');
+      btn.dataset.label = btn.textContent;
+      setLoading(btn, true);
+
+      try {
+        await verifyOTP(otpContact, otp);
+        const role = currentRole === 'admin' && isAdmin(otpContact) ? 'admin' : 'user';
+        saveSession(otpContact, role);
+        window.location.href = role === 'admin' ? 'admin.html' : 'user-dashboard.html';
+      } catch (err) {
+        alert('❌ ' + err.message);
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('contactSection').style.display = 'block';
+      document.getElementById('otpSection').style.display = 'none';
+      document.getElementById('otpInput').value = '';
+    }
+  </script>
+
+</body>
+</html>

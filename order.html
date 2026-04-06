@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Brew & Co — Order</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">☕ Brew &amp; Co</div>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html" class="active">Order</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li id="navUser"></li>
+    </ul>
+  </nav>
+
+  <div class="page-hero">
+    <h1>Order Online</h1>
+    <p>Place your order and pick it up fresh — no waiting in line</p>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="order-form">
+        <h2>Your Details</h2>
+        <div id="userInfo" style="background:#fff3e6;border:1px solid #d4a97a;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:14px;color:#7b3f00"></div>
+
+        <h2 style="margin-bottom:20px;margin-top:8px">Choose Your Drinks</h2>
+        <div class="order-items" id="drinkItems">
+          <div class="order-item" onclick="toggle(this)"><h4>Espresso</h4><span>$3.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Americano</h4><span>$4.00</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Flat White</h4><span>$4.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Signature Latte</h4><span>$5.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Cold Brew</h4><span>$6.00</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Caramel Macchiato</h4><span>$6.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Mocha</h4><span>$5.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Matcha Latte</h4><span>$6.00</span></div>
+        </div>
+
+        <h2 style="margin-bottom:20px">Choose Your Food</h2>
+        <div class="order-items" id="foodItems">
+          <div class="order-item" onclick="toggle(this)"><h4>Butter Croissant</h4><span>$3.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Almond Croissant</h4><span>$4.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Banana Bread</h4><span>$4.00</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Avocado Toast</h4><span>$9.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Blueberry Muffin</h4><span>$3.50</span></div>
+          <div class="order-item" onclick="toggle(this)"><h4>Grilled Cheese</h4><span>$8.50</span></div>
+        </div>
+
+        <div class="form-group">
+          <label>Pickup Time</label>
+          <input type="time" value="09:00"/>
+        </div>
+
+        <div class="form-group">
+          <label>Special Instructions</label>
+          <textarea rows="3" placeholder="e.g. oat milk, extra shot, no sugar..."></textarea>
+        </div>
+
+        <div id="total" style="font-size:18px;color:#7b3f00;font-weight:bold;margin-bottom:20px;">Total: $0.00</div>
+
+        <button class="btn" onclick="placeOrder()" style="width:100%;font-size:16px;padding:14px">Place Order</button>
+        <a href="user-dashboard.html" style="display:block;text-align:center;margin-top:14px;font-size:13px;color:#7b3f00">📋 View My Orders</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Brew &amp; Co · Made with ☕ and love</p>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    const session = requireLogin('user');
+
+    // Show logged-in user
+    document.getElementById('userInfo').innerHTML = `👤 Ordering as: <b>${session.contact}</b>`;
+    document.getElementById('navUser').innerHTML =
+      `<span style="color:#d4a97a;font-size:13px">👤 ${session.contact.split('@')[0]}</span> &nbsp;
+       <a href="#" onclick="logout()" style="color:#ff9966">Logout</a>`;
+
+    function toggle(el) {
+      el.classList.toggle('selected');
+      updateTotal();
+    }
+
+    function updateTotal() {
+      let total = 0;
+      document.querySelectorAll('.order-item.selected span').forEach(el => {
+        total += parseFloat(el.textContent.replace('$', ''));
+      });
+      document.getElementById('total').textContent = 'Total: $' + total.toFixed(2);
+    }
+
+    function placeOrder() {
+      const items = [...document.querySelectorAll('.order-item.selected h4')].map(e => e.textContent);
+      if (items.length === 0) { alert('Please select at least one item!'); return; }
+      const total = parseFloat(document.getElementById('total').textContent.replace('Total: $',''));
+      const pickupTime = document.querySelector('input[type=time]').value;
+      const note = document.querySelector('textarea').value;
+      saveOrder({ contact: session.contact, items, total, pickupTime, note, timestamp: Date.now().toString(), status: 'New' });
+      alert('🎉 Order placed!\n\nItems: ' + items.join(', ') + '\n\nWe\'ll have it ready for pickup!');
+      window.location.href = 'user-dashboard.html';
+    }
+  </script>
+
+</body>
+</html>
